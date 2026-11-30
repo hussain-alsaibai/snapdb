@@ -7,5 +7,13 @@
 # test_version_consistency.py, and the failures were invisible in the repo.
 include CHANGELOG.md
 include package.json
+include llms.txt
 include LICENSE
 recursive-include tests *.py
+
+# 0.18.3 added examples/agent_memory.py and tests/test_package_query_export.py
+# compiles it. The same defect 0.18.1 fixed for CHANGELOG.md came back one
+# directory over: a checkout has examples/, an sdist did not, so the tarball
+# shipped a suite with one guaranteed failure for anyone who ran
+# `pip download pysnapdb --no-binary :all: && pytest`.
+recursive-include examples *.py

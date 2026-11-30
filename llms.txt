@@ -5,7 +5,7 @@
 
 ## Identity
 - **Package:** `pysnapdb`
-- **Latest version:** 0.18.4
+- **Latest version:** 0.18.5
 - **Python:** 3.9+
 - **Dependencies:** 0
 - **Repo:** https://github.com/hussain-alsaibai/snapdb

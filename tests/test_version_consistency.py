@@ -109,3 +109,22 @@ class TestTrackedVersionSurfaces(unittest.TestCase):
             key(newest),
             "shipped %s is behind CHANGELOG %s" % (_pyproject_version(), newest),
         )
+
+    def test_llms_txt_advertises_the_shipped_version(self) -> None:
+        """llms.txt is what an agent reads instead of the CHANGELOG.
+
+        It said 0.18.4 through the 0.18.5 release. Nothing builds from it, and
+        every other version surface has a test, so the file an LLM is most
+        likely to quote was the one file nobody checked.
+        """
+        text = self._optional_text("llms.txt")
+        self.assertIn(text, (text,), "llms.txt missing")
+        match = re.search(r"^\s*-\s*\*\*Latest version:\*\*\s*([0-9]+\.[0-9]+\.[0-9]+)",
+                          text, re.M)
+        self.assertIsNotNone(match, "llms.txt has no '**Latest version:**' line")
+        self.assertEqual(
+            match.group(1),
+            _pyproject_version(),
+            "llms.txt advertises %s; the package builds %s"
+            % (match.group(1), _pyproject_version()),
+        )
