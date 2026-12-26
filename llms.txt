@@ -27,7 +27,7 @@ small operational datasets, agent workflow ledgers.
 - `db.get(row_id)` — get a single row
 - `db.scan(where=lambda r: ...)` — full table scan with predicate
 - `db.columnar(name).group_by(...)` — columnar aggregation
-- `db.cdc()` — change data capture log
+- `CDCLog(callback=None, log_file=None)` — change data capture log (pass as `cdc=` to `SnapDB`)
 - `db.vector_index(name, dim=128)` — ANN vector search (v0.16+)
 - `db.profile()` — query profiler
 - `db.replace_schema(schema)` — widen/rewrite the on-disk schema in place
