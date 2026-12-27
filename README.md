@@ -286,9 +286,18 @@ db.batch_insert([
     for i in range(1000)
 ])
 
-# CDC (Change Data Capture)
-from snapdb import Metrics
-db = SnapDB("data.snap", schema, metrics=Metrics())
+# CDC (Change Data Capture) — stream every write to a JSONL log
+from snapdb import Metrics, CDCLog
+
+db.close()                      # release the file lock before reopening
+metrics = Metrics()
+cdc = CDCLog(log_file="changes.jsonl")
+db = SnapDB("data.snap", schema, storage_type="columnar", metrics=metrics, cdc=cdc)
+db.insert({"id": 2, "email": "bob@test.com", "score": 90.0, "active": True})
+db.close()
+
+for event in cdc.replay():
+    print(event["op"], event["row"])
 ```
 
 ## Storage Modes
