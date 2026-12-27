@@ -29,6 +29,7 @@ import sys
 import textwrap
 
 README = pathlib.Path(__file__).resolve().parents[1] / "README.md"
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 FENCE = chr(96) * 3
 BLOCK_RE = re.compile(FENCE + r"python\n(.*?)" + FENCE, re.S)
@@ -61,6 +62,15 @@ def _run_block(block, tmp_path):
     script.write_text(textwrap.dedent(block), encoding="utf-8")
     env = dict(os.environ)
     env["PYTHONUTF8"] = "1"
+    # A subprocess started in tmp_path puts tmp_path on sys.path, not the
+    # repo - so "import snapdb" fails unless the repo is put there too.
+    # CI installs the package (pip install -e ".[dev,numpy]"), but a bare
+    # checkout has no install, and the guard must hold in both.
+    existing = env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = (
+        str(REPO_ROOT) + os.pathsep + existing if existing
+        else str(REPO_ROOT)
+    )
     return subprocess.run(
         [sys.executable, str(script)],
         cwd=str(tmp_path),

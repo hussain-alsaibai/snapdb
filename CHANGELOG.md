@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **The llms.txt manifest advertised six capabilities that do not exist.**
+  The file an agent reads before choosing a library listed `db.cdc()`,
+  `db.scan(...)`, `db.columnar(name)`, `db.vector_index(name, dim=128)` and
+  `db.profile()` — none of them are methods on `SnapDB` — and a whole
+  `## MCP server (v0.16+)` section whose
+  `from snapdb.mcp_server import serve` line imported a module that was never
+  in the repository, under any commit. An agent that followed the manifest got
+  an AttributeError or an ImportError on first use.
+
+  The manifest now lists the real API: `db.select`, `db.select_where`,
+  `db.find`, `db.group_by`, `db.aggregate`, `db.count_where`,
+  `db.create_index`, `db.create_range_index`, plus the `VectorIndex` and
+  `QueryProfiler` classes, and it states how to install the package.
+
+  `tests/test_llms_api_drift.py` (30 tests) now checks the manifest against
+  the package: every `db.*` name must exist on `SnapDB`, every listed name must
+  be exported, every listed class method must exist, and every
+  `from X import Y` in the file must resolve. It is mutation-proved: re-adding
+  `db.cdc()`, `db.scan(...)` or the MCP section each fails the guard.
+
+- `tests/test_readme_execution.py` now puts the repository on `PYTHONPATH` for
+  the subprocess it spawns. A subprocess started in a temp directory puts the
+  temp directory on `sys.path`, not the repo, so every README block failed
+  with `ModuleNotFoundError: No module named 'snapdb'` in a checkout where
+  the package was not pip-installed. CI installs the package first, so the
+  guard never saw this; a bare `git clone` did.
+
 ## [0.18.5] - 2026-11-26
 
 ### Fixed

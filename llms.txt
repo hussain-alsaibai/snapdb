@@ -5,6 +5,7 @@
 
 ## Identity
 - **Package:** `pysnapdb`
+- **Install:** `pip install pysnapdb`
 - **Latest version:** 0.18.5
 - **Python:** 3.9+
 - **Dependencies:** 0
@@ -25,12 +26,17 @@ small operational datasets, agent workflow ledgers.
 - `SnapDB(path, schema)` — open or create a database
 - `db.insert(row_dict)` — append row, returns row id
 - `db.get(row_id)` — get a single row
-- `db.scan(where=lambda r: ...)` — full table scan with predicate
-- `db.columnar(name).group_by(...)` — columnar aggregation
-- `CDCLog(callback=None, log_file=None)` — change data capture log (pass as `cdc=` to `SnapDB`)
-- `db.vector_index(name, dim=128)` — ANN vector search (v0.16+)
-- `db.profile()` — query profiler
+- `db.select(where=None, columns=None, limit=None, offset=0)` — select rows with a predicate
+- `db.select_where(conditions, columns=None, limit=None, offset=0, combine="and")` — filtered select, column-at-a-time masks
+- `db.find(**kwargs)` — index lookup on equality columns (O(1) once the index materializes)
+- `db.group_by(key_column, value_column, agg="count")` — columnar aggregation
+- `db.aggregate(column_name, agg="sum", where=None)` — aggregate one column
+- `db.count_where(conditions, combine="and")` — filtered count, no row materialization
+- `db.create_index(column)` / `db.create_range_index(column)` — build a hash or range index
 - `db.replace_schema(schema)` — widen/rewrite the on-disk schema in place
+- `CDCLog(callback=None, log_file=None)` — change data capture log (pass as `cdc=` to `SnapDB`)
+- `VectorIndex(metric="cosine", dim=None)` — flat nearest-neighbour index; `add`/`search`/`remove`/`clear`, `to_dict()`/`from_dict()` for persistence
+- `QueryProfiler()` — `enable()`/`disable()`/`stats()`/`report()`/`reset()` around a workload
 
 ## DocumentStore (v0.18.5)
 ```python
@@ -51,14 +57,6 @@ and sort last in both directions.
 value. An explicit `None` clears a field. It raises `IndexError` for a row that
 does not exist — use `insert` to create one. Use `replace()` when you mean to
 overwrite the whole record.
-
-## MCP server (v0.16+)
-```python
-from snapdb.mcp_server import serve
-serve(db, transport="stdio")
-```
-Tools exposed: `snapdb.query`, `snapdb.insert`, `snapdb.scan`,
-`snapdb.vector_search`.
 
 ## Quick start
 ```python
