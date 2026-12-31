@@ -43,8 +43,21 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Install (zero runtime deps; numpy only for interop tests)
         run: pip install -e ".[dev,numpy]"
+      # Collect by pattern from the repo root, not from tests/.
+      #
+      # `pytest tests/` collected every file under tests/ and nothing
+      # else, so `test_changelog_order.py` at the repo root -- the guard
+      # that the CHANGELOG lists releases newest-first -- never ran in
+      # CI. It passed locally because locally it is run from the root.
+      # A test file in one directory while CI points at another is the
+      # same defect as an explicit file list: it fails silently, and the
+      # green badge is still green.
+      #
+      # Running bare `pytest` from the root collects both the root-level
+      # guards and everything under tests/. The four script-style suites
+      # below are still excluded, by tests/conftest.py's collect_ignore.
       - name: Unit tests (pytest)
-        run: pytest tests/ -q
+        run: pytest -q
       - name: Script-style suites
         env:
           PYTHONUTF8: "1"
